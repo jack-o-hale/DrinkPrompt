@@ -1,0 +1,16 @@
+{
+  "files": {
+    "main.css": "/DrinkPrompt/static/css/main.f855e6bc.css",
+    "main.js": "/DrinkPrompt/static/js/main.ce2168c4.js",
+    "static/js/453.92be960a.chunk.js": "/DrinkPrompt/static/js/453.92be960a.chunk.js",
+    "static/media/logo.svg": "/DrinkPrompt/static/media/logo.6ce24c58023cc2f8fd88fe9d219db6c6.svg",
+    "index.html": "/DrinkPrompt/index.html",
+    "main.f855e6bc.css.map": "/DrinkPrompt/static/css/main.f855e6bc.css.map",
+    "main.ce2168c4.js.map": "/DrinkPrompt/static/js/main.ce2168c4.js.map",
+    "453.92be960a.chunk.js.map": "/DrinkPrompt/static/js/453.92be960a.chunk.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.f855e6bc.css",
+    "static/js/main.ce2168c4.js"
+  ]
+}
