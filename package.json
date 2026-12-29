@@ -1,6 +1,7 @@
 {
   "name": "drink-prompt",
   "version": "1.0.0",
+  "homepage": "https://jack-o-hale.github.io/DrinkPrompt",
   "main": "expo-router/entry",
   "dependencies": {
     "@expo/ui": "~58.2.1",
@@ -17,6 +18,7 @@
     "expo-symbols": "~58.0.5",
     "expo-system-ui": "~58.0.7",
     "expo-web-browser": "~58.1.0",
+    "gh-pages": "^6.3.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.2",
@@ -32,6 +34,9 @@
     "typescript": "~6.0.3"
   },
   "scripts": {
+    "predeploy": "npm run build",
+    "deploy": "gh-pages -d build",
+    "build": "npx expo export --platform web --output-dir build",
     "start": "expo start",
     "reset-project": "node ./scripts/reset-project.js",
     "android": "expo start --android",

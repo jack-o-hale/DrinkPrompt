@@ -1,0 +1,79 @@
+{
+  "apiRoutes": [],
+  "htmlRoutes": [
+    {
+      "file": "./index.tsx",
+      "page": "/index",
+      "namedRegex": "^/(?:/)?$",
+      "routeKeys": {},
+      "assets": {
+        "css": [],
+        "js": [
+          "/_expo/static/js/web/_layout-40d812e6291af4599dbb1720f53e0ab6.js",
+          "/_expo/static/js/web/index-a3c57ad58b320cad5297d9b9e7fd494d.js"
+        ]
+      }
+    },
+    {
+      "file": "./explore.tsx",
+      "page": "/explore",
+      "namedRegex": "^/explore(?:/)?$",
+      "routeKeys": {},
+      "assets": {
+        "css": [],
+        "js": [
+          "/_expo/static/js/web/_layout-40d812e6291af4599dbb1720f53e0ab6.js",
+          "/_expo/static/js/web/explore-31c8a06596b7badd3a5f79edc0d10b8d.js"
+        ]
+      }
+    },
+    {
+      "file": "expo-router/build/views/Sitemap.js",
+      "page": "/_sitemap",
+      "namedRegex": "^/_sitemap(?:/)?$",
+      "routeKeys": {},
+      "generated": true,
+      "assets": {
+        "css": [],
+        "js": [
+          "/_expo/static/js/web/_layout-40d812e6291af4599dbb1720f53e0ab6.js"
+        ]
+      }
+    }
+  ],
+  "notFoundRoutes": [
+    {
+      "file": "expo-router/build/views/Unmatched.js",
+      "page": "/+not-found",
+      "namedRegex": "^(?:/(?<notfound>.+?))?(?:/)?$",
+      "routeKeys": {
+        "notfound": "not-found"
+      },
+      "generated": true
+    }
+  ],
+  "redirects": [],
+  "rewrites": [],
+  "assets": {
+    "css": [
+      {
+        "type": "css",
+        "href": "/_expo/static/css/animated-icon.module-eec65aa47fc61787231f45ae14d688f6.css"
+      },
+      {
+        "type": "css",
+        "href": "/_expo/static/css/global-87fd0564cfa78f37afcb8d7603e15d75.css"
+      }
+    ],
+    "js": [
+      "/_expo/static/js/web/__expo-metro-runtime-a75cbb0a3bb0b930e7b6db73a09a7b53.js",
+      "/_expo/static/js/web/__common-3541f7ccaa4d292ccbfc676d8b8c0a21.js",
+      "/_expo/static/js/web/entry-ae1ca00004c8345f7185588d764dfb4e.js"
+    ],
+    "favicon": "/favicon.ico"
+  },
+  "rendering": {
+    "mode": "ssr",
+    "file": "_expo/server/render.js"
+  }
+}
