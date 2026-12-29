@@ -9,8 +9,8 @@
       "assets": {
         "css": [],
         "js": [
-          "/_expo/static/js/web/_layout-40d812e6291af4599dbb1720f53e0ab6.js",
-          "/_expo/static/js/web/index-a3c57ad58b320cad5297d9b9e7fd494d.js"
+          "/DrinkPrompt/_expo/static/js/web/_layout-40d812e6291af4599dbb1720f53e0ab6.js",
+          "/DrinkPrompt/_expo/static/js/web/index-a3c57ad58b320cad5297d9b9e7fd494d.js"
         ]
       }
     },
@@ -22,8 +22,8 @@
       "assets": {
         "css": [],
         "js": [
-          "/_expo/static/js/web/_layout-40d812e6291af4599dbb1720f53e0ab6.js",
-          "/_expo/static/js/web/explore-31c8a06596b7badd3a5f79edc0d10b8d.js"
+          "/DrinkPrompt/_expo/static/js/web/_layout-40d812e6291af4599dbb1720f53e0ab6.js",
+          "/DrinkPrompt/_expo/static/js/web/explore-cc6e0cdb2f968a8dc529c1956692dc28.js"
         ]
       }
     },
@@ -36,7 +36,7 @@
       "assets": {
         "css": [],
         "js": [
-          "/_expo/static/js/web/_layout-40d812e6291af4599dbb1720f53e0ab6.js"
+          "/DrinkPrompt/_expo/static/js/web/_layout-40d812e6291af4599dbb1720f53e0ab6.js"
         ]
       }
     }
@@ -58,19 +58,19 @@
     "css": [
       {
         "type": "css",
-        "href": "/_expo/static/css/animated-icon.module-eec65aa47fc61787231f45ae14d688f6.css"
+        "href": "/DrinkPrompt/_expo/static/css/animated-icon.module-eec65aa47fc61787231f45ae14d688f6.css"
       },
       {
         "type": "css",
-        "href": "/_expo/static/css/global-87fd0564cfa78f37afcb8d7603e15d75.css"
+        "href": "/DrinkPrompt/_expo/static/css/global-87fd0564cfa78f37afcb8d7603e15d75.css"
       }
     ],
     "js": [
-      "/_expo/static/js/web/__expo-metro-runtime-a75cbb0a3bb0b930e7b6db73a09a7b53.js",
-      "/_expo/static/js/web/__common-3541f7ccaa4d292ccbfc676d8b8c0a21.js",
-      "/_expo/static/js/web/entry-ae1ca00004c8345f7185588d764dfb4e.js"
+      "/DrinkPrompt/_expo/static/js/web/__expo-metro-runtime-a75cbb0a3bb0b930e7b6db73a09a7b53.js",
+      "/DrinkPrompt/_expo/static/js/web/__common-531f6c3816ebe5cfee3e9c2f49387180.js",
+      "/DrinkPrompt/_expo/static/js/web/entry-4fa8e8a86aa12a6628f7fbb32779c03f.js"
     ],
-    "favicon": "/favicon.ico"
+    "favicon": "/DrinkPrompt/favicon.ico"
   },
   "rendering": {
     "mode": "ssr",
