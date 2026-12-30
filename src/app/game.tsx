@@ -9,7 +9,7 @@ import { useEffect, useState } from 'react';
 
 import { persistentPrompts, reboundPrompts, singletonPrompts } from '../constants/prompts.json';
 
-const BACKGROUND_COLORS = ['#b3ed5f', '#5fed75', '#5fede0', '#5f90ed', '#985fed', '#ed5fd7', '#ed5f6c', '#edbc5f'];
+const BACKGROUND_COLORS = ['#d4f5a3', '#a3f5b0', '#a3f5ed', '#a3bff5', '#c4a3f5', '#f5a3e8', '#f5a3ab', '#f5d9a3'];
 
 const STARTING_PROMPT = "Welcome to Drink Prompt! Press the \"Next Prompt\" button to start.";
 
