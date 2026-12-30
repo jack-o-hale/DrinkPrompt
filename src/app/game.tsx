@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react';
 
 import { persistentPrompts, reboundPrompts, singletonPrompts } from '../constants/prompts.json';
 
+const BACKGROUND_COLORS = ['#b3ed5f', '#5fed75', '#5fede0', '#5f90ed', '#985fed', '#ed5fd7', '#ed5f6c', '#edbc5f'];
 
 const STARTING_PROMPT = "Welcome to Drink Prompt! Press the \"Next Prompt\" button to start.";
 
@@ -52,6 +53,7 @@ export default function PlayersScreen() {
 
     const [ promptQueue, setPromptQueue ] = useState([STARTING_PROMPT]);
     const [ currentPrompt, setCurrentPrompt ] = useState(0);
+    const [ randomBackgroundColors, setRandomBackgroundColors ] = useState(BACKGROUND_COLORS);
 
     const [ readyToPlay, setReadyToPlay ] = useState(false);
     
@@ -115,6 +117,7 @@ export default function PlayersScreen() {
     }
 
     useEffect(() => {
+        setRandomBackgroundColors([...BACKGROUND_COLORS].sort((a, b) => { return Math.random() - 0.5; }));
         createPromptQueue().then(() => setReadyToPlay(true));
     }, []);
 
@@ -126,25 +129,31 @@ export default function PlayersScreen() {
         setCurrentPrompt(currentPrompt + 1);
     }
 
+    const backgroundColor = randomBackgroundColors[currentPrompt % randomBackgroundColors.length];
 
     return (
-        <ThemedView style={styles.container}>
+        <ThemedView style={{...styles.container, backgroundColor: backgroundColor}}>
             <SafeAreaView style={styles.safeArea}>
-                <Button
-                    title="M"
-                    onPress={returnToMainMenu} 
-                />
-
-                <ThemedView >
+                <ThemedView style={{...styles.menuButtonContainer, backgroundColor: backgroundColor}}>
+                    <Button
+                        title="M"
+                        onPress={returnToMainMenu} 
+                        color={'#000000'}
+                    />
+                </ThemedView>
           
+                <ThemedView style={{...styles.promptContainer, backgroundColor: backgroundColor}}>
                     <ThemedText type="small" style={styles.prompt}>
                         {promptQueue[currentPrompt]}
                     </ThemedText>
+                </ThemedView>
 
+                <ThemedView style={{...styles.buttonContainer, backgroundColor: backgroundColor}}>
                     {readyToPlay ? 
                     <Button
                         title="Next Prompt"
                         onPress={goToNextPrompt}
+                        color={'#000000'}
                     />
                     :
                     <Button
@@ -187,7 +196,24 @@ const styles = StyleSheet.create({
     title: {
         textAlign: 'center',
     },
+    promptContainer: {
+        minHeight: '50vh',
+    },
     prompt: {
-
+        margin: 100,
+        fontSize: 30,
+        lineHeight: 40,
+        minWidth: '60vw',
+        textAlign: 'center',
+    },
+    buttonContainer: {
+        maxWidth: '40vw',
+        alignSelf: 'center',
+    },
+    menuButtonContainer: {
+        alignSelf: 'flex-start',
+        position: 'fixed',
+        top: 20,
+        left: 20,
     },
 });

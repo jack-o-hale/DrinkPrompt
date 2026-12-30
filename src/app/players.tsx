@@ -38,20 +38,23 @@ export default function PlayersScreen() {
     return (
         <ThemedView style={styles.container}>
             <SafeAreaView style={styles.safeArea}>
-                <ThemedView >
+                <ThemedView>
           
                     <ThemedText type="title" style={styles.title}>
                         Current Players: {updatedPlayers.length}
                     </ThemedText>
 
-                    <FlatList
-                        data={listData}
-                        renderItem={({item}) => <ThemedText style={styles.item}>{item.title}</ThemedText>}
-                    />
+                    <ThemedView style={styles.listContainer}>
+                        <FlatList
+                            data={listData}
+                            renderItem={({item}) => <ThemedText style={styles.item}>{item.title}</ThemedText>}
+                        />
+                    </ThemedView>
 
                     <TextInput
                         inputMode="text"
                         submitBehavior="blurAndSubmit"
+                        autoFocus={true}
                         onSubmitEditing={submitNewName}
                         //clearButtonMode="always"
                         enterKeyHint="next"
@@ -61,20 +64,27 @@ export default function PlayersScreen() {
                         placeholder='enter player name'
                     />
 
-                    <Button
-                        title="Add Player"
-                        onPress={submitNewName}
-                    />
+                    <ThemedView style={styles.buttonContainer}>
+                        <Button
+                            title="Add Player"
+                            onPress={submitNewName}
+                        />
+                    </ThemedView>
 
-                    <Button
-                        title="Reset List"
-                        onPress={resetPlayers}
-                    />
+                    <ThemedView style={styles.buttonContainer}>
+                        <Button
+                            title="Reset List"
+                            onPress={resetPlayers}
+                        />
+                    </ThemedView>
 
-                    <Button
-                        title="Back to Main Menu"
-                        onPress={returnToMainMenu}
-                    />
+                    <ThemedView style={styles.buttonContainer}>
+                        <Button
+                            title="Back to Main Menu"
+                            onPress={returnToMainMenu}
+                            style={styles.buttonContainer}
+                        />
+                    </ThemedView>
 
                 </ThemedView>
             </SafeAreaView>
@@ -106,8 +116,19 @@ const styles = StyleSheet.create({
         borderColor: '#f0f0f0',
         borderWidth: 2,
         borderStyle: 'solid',
+        margin: 20,
     },
     title: {
         textAlign: 'center',
+    },
+    listContainer: {
+        margin: 20,
+        borderColor: '#f0f0f0',
+        borderStyle: 'solid',
+        borderWidth: 5,
+        minHeight: 100,
+    },
+    buttonContainer: {
+        margin: 10,
     },
 });
