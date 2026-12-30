@@ -8,12 +8,17 @@ import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
 export default function HomeScreen() {
-    const { players } = useLocalSearchParams<{players: string[]}>();
+    const { players } = useLocalSearchParams<{players: string}>();
+    const playerCount = players ? players.split(',').length : 0;
     
     const router = useRouter();
 
     const navigateToPlayerManagement = () => {
-        router.push({pathname: "/players", params: {players: players}})
+        router.push({pathname: "/players", params: {players: players}});
+    }
+
+    const startGame = () => {
+        router.push({pathname: "/game", params: {players: players}});
     }
 
     return (
@@ -31,7 +36,18 @@ export default function HomeScreen() {
                     onPress={navigateToPlayerManagement}
                 />
 
-                <Button title="Start Game" disabled />
+                {playerCount < 2 ?
+                <Button 
+                    title="Start Game"
+                    disabled
+                />
+                :
+                <Button
+                    title="Start Game"
+                    onPress={startGame}
+                />
+                }
+                
         
             </SafeAreaView>
         </ThemedView>

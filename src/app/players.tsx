@@ -38,7 +38,6 @@ export default function PlayersScreen() {
     return (
         <ThemedView style={styles.container}>
             <SafeAreaView style={styles.safeArea}>
-
                 <ThemedView >
           
                     <ThemedText type="title" style={styles.title}>
@@ -50,35 +49,34 @@ export default function PlayersScreen() {
                         renderItem={({item}) => <ThemedText style={styles.item}>{item.title}</ThemedText>}
                     />
 
+                    <TextInput
+                        inputMode="text"
+                        submitBehavior="blurAndSubmit"
+                        onSubmitEditing={submitNewName}
+                        //clearButtonMode="always"
+                        enterKeyHint="next"
+                        value={newPlayer}
+                        onChangeText={setNewPlayer}
+                        style={styles.input}
+                        placeholder='enter player name'
+                    />
+
+                    <Button
+                        title="Add Player"
+                        onPress={submitNewName}
+                    />
+
+                    <Button
+                        title="Reset List"
+                        onPress={resetPlayers}
+                    />
+
+                    <Button
+                        title="Back to Main Menu"
+                        onPress={returnToMainMenu}
+                    />
+
                 </ThemedView>
-
-                <TextInput
-                    inputMode="text"
-                    submitBehavior="blurAndSubmit"
-                    onSubmitEditing={submitNewName}
-                    //clearButtonMode="always"
-                    enterKeyHint="next"
-                    value={newPlayer}
-                    onChangeText={setNewPlayer}
-                    style={styles.input}
-                    placeholder='enter player name'
-                />
-
-                <Button
-                    title="Add Player"
-                    onPress={submitNewName}
-                />
-
-                <Button
-                    title="Reset List"
-                    onPress={resetPlayers}
-                />
-
-                <Button
-                    title="Back to Main Menu"
-                    onPress={returnToMainMenu}
-                />
-        
             </SafeAreaView>
         </ThemedView>
     );

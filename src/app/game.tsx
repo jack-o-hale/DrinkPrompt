@@ -1,0 +1,193 @@
+import { Button, StyleSheet } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { ThemedText } from '@/components/themed-text';
+import { ThemedView } from '@/components/themed-view';
+import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
+
+import { persistentPrompts, reboundPrompts, singletonPrompts } from '../constants/prompts.json';
+
+
+const STARTING_PROMPT = "Welcome to Drink Prompt! Press the \"Next Prompt\" button to start.";
+
+const MAX_DRINKS = 6;
+const MIN_PERSIST = 7;
+const MAX_PERSIST = 17;
+
+function randomInt(min: number, max: number) {
+    return Math.floor(Math.random() * (max - min) ) + min;
+}
+
+function pickNextFurthestAvailableSpot(l: string[], s: number) {
+    let g = s;
+    while (l[++g]) 
+        if (g > l.length)
+            g = 1;
+    return g;
+}
+
+function pickRandomAvailableSpot(l: string[]) {
+    var guess = randomInt(1, l.length) - 1;
+    return pickNextFurthestAvailableSpot(l, guess);
+}
+
+/*async function getPromptListFromFile(filename: string) {
+    const promptList = [];
+    const file = await fetch(filename);
+    const textContent = await file.text();
+    for (const promptText in textContent.split("/n")) {
+        promptList.push(promptText);
+    }
+    return promptList;
+}*/
+
+
+export default function PlayersScreen() {
+    const router = useRouter();
+
+    const { players } = useLocalSearchParams<{players: string}>();
+    const playersList = players ? players.split(',') : [];
+
+    const [ promptQueue, setPromptQueue ] = useState([STARTING_PROMPT]);
+    const [ currentPrompt, setCurrentPrompt ] = useState(0);
+
+    const [ readyToPlay, setReadyToPlay ] = useState(false);
+    
+    function buildPrompt(prompt: string): string {
+        var builtPrompt = prompt || '';
+        if (builtPrompt.includes('%s')) {
+            const randomPlayerIndex = randomInt(0, playersList.length - 1);
+            const randomPlayerName = playersList[randomPlayerIndex];
+            builtPrompt = builtPrompt.replaceAll('%s',randomPlayerName);
+        }
+        if (builtPrompt.includes('%d')) {
+            const randomDrinkCount = randomInt(1, MAX_DRINKS);
+            builtPrompt = builtPrompt.replaceAll('%d', randomDrinkCount.toString());
+        }
+        return builtPrompt;
+    }
+
+    async function createPromptQueue() {
+        //const reboundPrompts = await getPromptListFromFile('./assets/text/reboundprompts.txt');
+        //const persistentPrompts = await getPromptListFromFile('./assets/text/persistentprompts.txt');
+        //const singletonPrompts = await getPromptListFromFile('./assets/text/prompts.txt');
+        const queueLength = (reboundPrompts.length * 2) + (persistentPrompts.length * 2) + singletonPrompts.length;
+        const newPromptQueue = Array(queueLength).fill('');
+        newPromptQueue[0] = STARTING_PROMPT;
+
+        for (const reboundPrompt of reboundPrompts) {
+            var startingIndex = pickRandomAvailableSpot(newPromptQueue);
+            while (newPromptQueue[startingIndex + 1])
+                startingIndex = pickNextFurthestAvailableSpot(newPromptQueue, startingIndex);
+
+            const [builtStartingPrompt, builtEndingPrompt] = buildPrompt(reboundPrompt).split('@');
+
+            newPromptQueue[startingIndex] = builtStartingPrompt;
+            newPromptQueue[startingIndex + 1] = builtEndingPrompt;
+        }
+
+        for (const persistentPrompt of persistentPrompts) {
+            const startingIndex = pickRandomAvailableSpot(newPromptQueue);
+            const randomLifetime = randomInt(MIN_PERSIST, MAX_PERSIST);
+            var endingIndex = startingIndex + randomLifetime;
+            while(newPromptQueue[endingIndex])
+                endingIndex = pickNextFurthestAvailableSpot(newPromptQueue, endingIndex);
+            
+            const [builtStartingPrompt, builtEndingPrompt] = buildPrompt(persistentPrompt).split('@');
+
+            newPromptQueue[startingIndex] = builtStartingPrompt;
+            newPromptQueue[endingIndex] = builtEndingPrompt;
+        }
+
+        var promptsUsed = 0;
+        const randomizedPrompts = [...singletonPrompts].sort((a, b) => { return Math.random() - 0.5; });
+        for (var i = 1; i < newPromptQueue.length; i++) {
+            if (newPromptQueue[i])
+                continue;
+
+            const builtPrompt = buildPrompt(randomizedPrompts[promptsUsed++]);
+
+            newPromptQueue[i] = builtPrompt;
+        }
+        setPromptQueue(newPromptQueue);
+    }
+
+    useEffect(() => {
+        createPromptQueue().then(() => setReadyToPlay(true));
+    }, []);
+
+    const returnToMainMenu = () => {
+        router.push({pathname: "/", params: {players: players}});
+    }
+
+    const goToNextPrompt = () => {
+        setCurrentPrompt(currentPrompt + 1);
+    }
+
+
+    return (
+        <ThemedView style={styles.container}>
+            <SafeAreaView style={styles.safeArea}>
+                <Button
+                    title="M"
+                    onPress={returnToMainMenu} 
+                />
+
+                <ThemedView >
+          
+                    <ThemedText type="small" style={styles.prompt}>
+                        {promptQueue[currentPrompt]}
+                    </ThemedText>
+
+                    {readyToPlay ? 
+                    <Button
+                        title="Next Prompt"
+                        onPress={goToNextPrompt}
+                    />
+                    :
+                    <Button
+                        title="Next Prompt"
+                        disabled
+                    />}
+                </ThemedView>
+
+        
+            </SafeAreaView>
+        </ThemedView>
+    );
+}
+
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+        justifyContent: 'center',
+        flexDirection: 'row',
+    },
+    safeArea: {
+        flex: 1,
+        paddingHorizontal: Spacing.four,
+        alignItems: 'center',
+        gap: Spacing.three,
+        paddingBottom: BottomTabInset + Spacing.three,
+        maxWidth: MaxContentWidth,
+    },
+    item: {
+        backgroundColor: '#f0f0f0',
+        padding: 20,
+        marginVertical: 8,
+        marginHorizontal: 16,
+    },
+    input: {
+        borderColor: '#f0f0f0',
+        borderWidth: 2,
+        borderStyle: 'solid',
+    },
+    title: {
+        textAlign: 'center',
+    },
+    prompt: {
+
+    },
+});
