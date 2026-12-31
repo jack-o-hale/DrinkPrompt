@@ -82,7 +82,6 @@ export default function PlayersScreen() {
                         <Button
                             title="Back to Main Menu"
                             onPress={returnToMainMenu}
-                            style={styles.buttonContainer}
                         />
                     </ThemedView>
 

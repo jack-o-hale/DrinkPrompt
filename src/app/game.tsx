@@ -1,4 +1,4 @@
-import { Button, StyleSheet } from 'react-native';
+import { Button, Pressable, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
@@ -7,9 +7,25 @@ import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 
+import HelpIcon from '@mui/icons-material/Help';
+
 import { persistentPrompts, reboundPrompts, singletonPrompts } from '../constants/prompts.json';
 
 const BACKGROUND_COLORS = ['#d4f5a3', '#a3f5b0', '#a3f5ed', '#a3bff5', '#c4a3f5', '#f5a3e8', '#f5a3ab', '#f5d9a3'];
+// ['#d4f5a3', '#acf3a5', '#f3eca5', '#a6f2c5', '#f2c5a6', '#a8f0ea', '#f0a8ae', '#a9d3ef']  // classic rainbow
+// #ebadd2, #eaaeb4, #e4aeea, #e9c6af, #c6afe9, #e8e3b0, #b0b6e8, #d1e7b1  // 'futurism'
+// #cae5b3, #b4e4b6, #e2e4b4, #b5e3ce, #e3ceb5, #b5e1e3, #e3b6b5, #b6cae2  // 'deadly'
+// #baacec, #daadeb, #adbeeb, #eaaedd, #aeddea, #e9afbf, #afe9d9, #e8bcb0  // 'trans lives matter'
+
+/*
+
+where do persistent prompts endings go when the random length puts them beyond the end of the queue
+- if they no longer are in the queue, they that would explain why we run out of prompts filling in from the singletons
+  - fallback 1: add default filler prompt
+  - fallback 2: put ending prompt at end and push every thing down - complex
+  + fallback 3: determine distance first, then look for a random spot with another open spot that distance away
+
+*/
 
 const STARTING_PROMPT = "Welcome to Drink Prompt! Press the \"Next Prompt\" button to start.";
 
@@ -44,6 +60,10 @@ function pickRandomAvailableSpot(l: string[]) {
     return promptList;
 }*/
 
+type promptObject = {
+    prompt: string,
+    hint?: string,
+}
 
 export default function PlayersScreen() {
     const router = useRouter();
@@ -52,10 +72,12 @@ export default function PlayersScreen() {
     const playersList = players ? players.split(',') : [];
 
     const [ promptQueue, setPromptQueue ] = useState([STARTING_PROMPT]);
+    const [ hintQueue, setHintQueue ] = useState(['']);
     const [ currentPrompt, setCurrentPrompt ] = useState(0);
     const [ randomBackgroundColors, setRandomBackgroundColors ] = useState(BACKGROUND_COLORS);
 
     const [ readyToPlay, setReadyToPlay ] = useState(false);
+    const [ hintVisible, setHintVisible ] = useState(false);
     
     function buildPrompt(prompt: string): string {
         var builtPrompt = prompt || '';
@@ -76,7 +98,9 @@ export default function PlayersScreen() {
         //const persistentPrompts = await getPromptListFromFile('./assets/text/persistentprompts.txt');
         //const singletonPrompts = await getPromptListFromFile('./assets/text/prompts.txt');
         const queueLength = (reboundPrompts.length * 2) + (persistentPrompts.length * 2) + singletonPrompts.length;
+        console.log(queueLength);
         const newPromptQueue = Array(queueLength).fill('');
+        const newHintQueue = Array(queueLength).fill('');
         newPromptQueue[0] = STARTING_PROMPT;
 
         for (const reboundPrompt of reboundPrompts) {
@@ -84,23 +108,26 @@ export default function PlayersScreen() {
             while (newPromptQueue[startingIndex + 1])
                 startingIndex = pickNextFurthestAvailableSpot(newPromptQueue, startingIndex);
 
-            const [builtStartingPrompt, builtEndingPrompt] = buildPrompt(reboundPrompt).split('@');
+            const [builtStartingPrompt, builtEndingPrompt] = buildPrompt(reboundPrompt.prompt).split('@');
 
             newPromptQueue[startingIndex] = builtStartingPrompt;
             newPromptQueue[startingIndex + 1] = builtEndingPrompt;
         }
 
         for (const persistentPrompt of persistentPrompts) {
-            const startingIndex = pickRandomAvailableSpot(newPromptQueue);
             const randomLifetime = randomInt(MIN_PERSIST, MAX_PERSIST);
-            var endingIndex = startingIndex + randomLifetime;
-            while(newPromptQueue[endingIndex])
-                endingIndex = pickNextFurthestAvailableSpot(newPromptQueue, endingIndex);
+            var startingIndex = pickRandomAvailableSpot(newPromptQueue);
+            while(newPromptQueue[startingIndex + randomLifetime])
+                startingIndex = pickRandomAvailableSpot(newPromptQueue);
+            const endingIndex = startingIndex + randomLifetime;
             
-            const [builtStartingPrompt, builtEndingPrompt] = buildPrompt(persistentPrompt).split('@');
+            const [builtStartingPrompt, builtEndingPrompt] = buildPrompt(persistentPrompt.prompt).split('@');
 
             newPromptQueue[startingIndex] = builtStartingPrompt;
             newPromptQueue[endingIndex] = builtEndingPrompt;
+
+            if(persistentPrompt.hint)
+                hintQueue[startingIndex] = persistentPrompt.hint;
         }
 
         var promptsUsed = 0;
@@ -108,12 +135,17 @@ export default function PlayersScreen() {
         for (var i = 1; i < newPromptQueue.length; i++) {
             if (newPromptQueue[i])
                 continue;
+            const promptToUse = randomizedPrompts[promptsUsed++];
 
-            const builtPrompt = buildPrompt(randomizedPrompts[promptsUsed++]);
+            const builtPrompt = buildPrompt(promptToUse.prompt);
 
             newPromptQueue[i] = builtPrompt;
+
+            if (promptToUse.hint)
+                newHintQueue[i] = promptToUse.hint;
         }
         setPromptQueue(newPromptQueue);
+        setHintQueue(newHintQueue);
     }
 
     useEffect(() => {
@@ -126,10 +158,15 @@ export default function PlayersScreen() {
     }
 
     const goToNextPrompt = () => {
+        setHintVisible(false);
         setCurrentPrompt(currentPrompt + 1);
     }
 
     const backgroundColor = randomBackgroundColors[currentPrompt % randomBackgroundColors.length];
+
+    const showHint = () => {
+        setHintVisible(true);
+    }
 
     return (
         <ThemedView style={{...styles.container, backgroundColor: backgroundColor}}>
@@ -145,11 +182,22 @@ export default function PlayersScreen() {
                 <ThemedView style={{...styles.promptContainer, backgroundColor: backgroundColor}}>
                     <ThemedText type="small" style={styles.prompt}>
                         {promptQueue[currentPrompt]}
+                        {
+                        hintQueue[currentPrompt] ?
+                        <Pressable  style={styles.hintIconPressable} onPress={showHint}>
+                            <HelpIcon />
+                        </Pressable>
+                        :
+                        <></>
+                        }
                     </ThemedText>
+                    
+                    
                 </ThemedView>
 
                 <ThemedView style={{...styles.buttonContainer, backgroundColor: backgroundColor}}>
-                    {readyToPlay ? 
+                    {
+                    readyToPlay ? 
                     <Button
                         title="Next Prompt"
                         onPress={goToNextPrompt}
@@ -159,9 +207,20 @@ export default function PlayersScreen() {
                     <Button
                         title="Next Prompt"
                         disabled
-                    />}
+                    />
+                    }
                 </ThemedView>
 
+                <ThemedView style={{...styles.hintContainer, backgroundColor: backgroundColor}}>
+                    {
+                    hintVisible ?
+                    <ThemedText>
+                        {hintQueue[currentPrompt]}
+                    </ThemedText>
+                    :
+                    <></>
+                    }
+                </ThemedView>
         
             </SafeAreaView>
         </ThemedView>
@@ -198,6 +257,7 @@ const styles = StyleSheet.create({
     },
     promptContainer: {
         minHeight: '50vh',
+        
     },
     prompt: {
         margin: 100,
@@ -216,4 +276,10 @@ const styles = StyleSheet.create({
         top: 20,
         left: 20,
     },
+    hintContainer: {
+        minHeight: '20vh'
+    },
+    hintIconPressable: {
+        
+    }
 });

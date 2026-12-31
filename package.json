@@ -4,7 +4,11 @@
   "homepage": "https://jack-o-hale.github.io/DrinkPrompt/",
   "main": "expo-router/entry",
   "dependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
     "@expo/ui": "~58.2.1",
+    "@mui/icons-material": "^9.6.0",
+    "@mui/material": "^9.6.0",
     "expo": "~58.1.5",
     "expo-asset": "~58.0.21",
     "expo-constants": "~58.0.16",
@@ -27,6 +31,7 @@
     "react-native-reanimated": "4.7.1",
     "react-native-safe-area-context": "~5.11.1",
     "react-native-screens": "~4.31.0",
+    "react-native-vector-icons": "^10.3.0",
     "react-native-web": "~0.21.4",
     "react-native-worklets": "0.13.3"
   },
