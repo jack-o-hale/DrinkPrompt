@@ -10,7 +10,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 export default function HomeScreen() {
     const { players } = useLocalSearchParams<{players: string}>();
     const playerCount = players ? players.split(',').length : 0;
-    
+
     const router = useRouter();
 
     const navigateToPlayerManagement = () => {
@@ -24,7 +24,8 @@ export default function HomeScreen() {
     return (
         <ThemedView style={styles.container}>
             <SafeAreaView style={styles.safeArea}>
-                <ThemedView style={styles.heroSection}>
+
+                <ThemedView style={{...styles.heroSection}}>
                     <AnimatedIcon />
                     <ThemedText type="title" style={styles.title}>
                         Welcome to&nbsp;Drink Prompt

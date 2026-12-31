@@ -12,13 +12,9 @@ export default function PlayersScreen() {
     const router = useRouter();
 
     const { players } = useLocalSearchParams<{players: string}>();
-    console.log("players from request: " + players);
-    console.log("type check: " + typeof(players));
 
     const [newPlayer, setNewPlayer] = useState('');
     const [updatedPlayers, setUpdatedPlayers] = useState(players ? players.split(',') : []);
-    console.log("players tracked by this page: " + updatedPlayers);
-    console.log("type check: " + typeof(updatedPlayers));
 
     const submitNewName = () => {
         setUpdatedPlayers([...updatedPlayers, newPlayer]);

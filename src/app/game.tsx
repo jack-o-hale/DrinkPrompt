@@ -7,25 +7,29 @@ import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 
+import ColorLensIcon from '@mui/icons-material/ColorLens';
 import HelpIcon from '@mui/icons-material/Help';
 
 import { persistentPrompts, reboundPrompts, singletonPrompts } from '../constants/prompts.json';
 
-const BACKGROUND_COLORS = ['#d4f5a3', '#a3f5b0', '#a3f5ed', '#a3bff5', '#c4a3f5', '#f5a3e8', '#f5a3ab', '#f5d9a3'];
-// ['#d4f5a3', '#acf3a5', '#f3eca5', '#a6f2c5', '#f2c5a6', '#a8f0ea', '#f0a8ae', '#a9d3ef']  // classic rainbow
-// #ebadd2, #eaaeb4, #e4aeea, #e9c6af, #c6afe9, #e8e3b0, #b0b6e8, #d1e7b1  // 'futurism'
-// #cae5b3, #b4e4b6, #e2e4b4, #b5e3ce, #e3ceb5, #b5e1e3, #e3b6b5, #b6cae2  // 'deadly'
-// #baacec, #daadeb, #adbeeb, #eaaedd, #aeddea, #e9afbf, #afe9d9, #e8bcb0  // 'trans lives matter'
+const BACKGROUND_COLORS_DEFAULT = ['#d4f5a3', '#a3f5b0', '#a3f5ed', '#a3bff5', '#c4a3f5', '#f5a3e8', '#f5a3ab', '#f5d9a3'];
+const BACKGROUND_COLORS_RAINBOW = ['#d4f5a3', '#acf3a5', '#f3eca5', '#a6f2c5', '#f2c5a6', '#a8f0ea', '#f0a8ae', '#a9d3ef']  // classic rainbow
+const BACKGROUND_COLORS_FUTURE = ['#ebadd2', '#eaaeb4', '#e4aeea', '#e9c6af', '#c6afe9', '#e8e3b0', '#b0b6e8', '#d1e7b1']  // 'futurism'
+const BACKGROUND_COLORS_DEADLY =  ['[#cae5b3', '#b4e4b6', '#e2e4b4', '#b5e3ce', '#e3ceb5', '#b5e1e3', '#e3b6b5', '#b6cae2']  // 'deadly'
+const BACKGROUND_COLORS_TRANS =  ['#baacec', '#daadeb', '#adbeeb', '#eaaedd', '#aeddea', '#e9afbf', '#afe9d9', '#e8bcb0']  // 'trans lives matter'
 
 /*
 
 where do persistent prompts endings go when the random length puts them beyond the end of the queue
 - if they no longer are in the queue, they that would explain why we run out of prompts filling in from the singletons
-  - fallback 1: add default filler prompt
+  + fallback 1: add default filler prompt
   - fallback 2: put ending prompt at end and push every thing down - complex
   + fallback 3: determine distance first, then look for a random spot with another open spot that distance away
 
+fallback 1 stops the error, but we need to figure out why the queue is needing more prompts than we have
 */
+
+/* TODO: generate name and drinknumber, then pass those along to build function so we can call it for each part of the prompt, then we can split persist and rebound prompts into separate json fields rather than a string with a split symbol */
 
 const STARTING_PROMPT = "Welcome to Drink Prompt! Press the \"Next Prompt\" button to start.";
 
@@ -74,11 +78,13 @@ export default function PlayersScreen() {
     const [ promptQueue, setPromptQueue ] = useState([STARTING_PROMPT]);
     const [ hintQueue, setHintQueue ] = useState(['']);
     const [ currentPrompt, setCurrentPrompt ] = useState(0);
-    const [ randomBackgroundColors, setRandomBackgroundColors ] = useState(BACKGROUND_COLORS);
+    const [ randomBackgroundColors, setRandomBackgroundColors ] = useState(BACKGROUND_COLORS_DEFAULT);
 
     const [ readyToPlay, setReadyToPlay ] = useState(false);
     const [ hintVisible, setHintVisible ] = useState(false);
-    
+
+    const [ selectedColorSet, setSelectedColorSet ] = useState(0);
+
     function buildPrompt(prompt: string): string {
         var builtPrompt = prompt || '';
         if (builtPrompt.includes('%s')) {
@@ -98,9 +104,11 @@ export default function PlayersScreen() {
         //const persistentPrompts = await getPromptListFromFile('./assets/text/persistentprompts.txt');
         //const singletonPrompts = await getPromptListFromFile('./assets/text/prompts.txt');
         const queueLength = (reboundPrompts.length * 2) + (persistentPrompts.length * 2) + singletonPrompts.length;
-        console.log(queueLength);
+        
         const newPromptQueue = Array(queueLength).fill('');
+        
         const newHintQueue = Array(queueLength).fill('');
+        
         newPromptQueue[0] = STARTING_PROMPT;
 
         for (const reboundPrompt of reboundPrompts) {
@@ -131,11 +139,13 @@ export default function PlayersScreen() {
         }
 
         var promptsUsed = 0;
+        
         const randomizedPrompts = [...singletonPrompts].sort((a, b) => { return Math.random() - 0.5; });
+        
         for (var i = 1; i < newPromptQueue.length; i++) {
             if (newPromptQueue[i])
                 continue;
-            const promptToUse = randomizedPrompts[promptsUsed++];
+            const promptToUse = randomizedPrompts[promptsUsed] || {prompt: 'SHOULD NOT EXIST', hint: 'Something went wrong.'};
 
             const builtPrompt = buildPrompt(promptToUse.prompt);
 
@@ -143,13 +153,15 @@ export default function PlayersScreen() {
 
             if (promptToUse.hint)
                 newHintQueue[i] = promptToUse.hint;
+
+            promptsUsed += 1;
         }
         setPromptQueue(newPromptQueue);
         setHintQueue(newHintQueue);
     }
 
     useEffect(() => {
-        setRandomBackgroundColors([...BACKGROUND_COLORS].sort((a, b) => { return Math.random() - 0.5; }));
+        setRandomBackgroundColors([...BACKGROUND_COLORS_DEFAULT].sort((a, b) => { return Math.random() - 0.5; }));
         createPromptQueue().then(() => setReadyToPlay(true));
     }, []);
 
@@ -168,6 +180,32 @@ export default function PlayersScreen() {
         setHintVisible(true);
     }
 
+    const changeColors = () => {
+        switch(selectedColorSet) {
+            case 0:
+                setRandomBackgroundColors([...BACKGROUND_COLORS_RAINBOW].sort((a, b) => { return Math.random() - 0.5; }));
+                setSelectedColorSet(1);
+                break;
+            case 1:
+                setRandomBackgroundColors([...BACKGROUND_COLORS_FUTURE].sort((a, b) => { return Math.random() - 0.5; }));
+                setSelectedColorSet(2);
+                break;
+            case 2:
+                setRandomBackgroundColors([...BACKGROUND_COLORS_DEADLY].sort((a, b) => { return Math.random() - 0.5; }));
+                setSelectedColorSet(3);
+                break;
+            case 3:
+                setRandomBackgroundColors([...BACKGROUND_COLORS_TRANS].sort((a, b) => { return Math.random() - 0.5; }));
+                setSelectedColorSet(4);
+                break;
+            default:
+                setRandomBackgroundColors([...BACKGROUND_COLORS_DEFAULT].sort((a, b) => { return Math.random() - 0.5; }));
+                setSelectedColorSet(0);
+        }
+    }
+
+    const colorButtonColor = [BACKGROUND_COLORS_DEFAULT[0], BACKGROUND_COLORS_RAINBOW[0], BACKGROUND_COLORS_FUTURE[0], BACKGROUND_COLORS_DEADLY[0], BACKGROUND_COLORS_TRANS[0]][selectedColorSet];
+
     return (
         <ThemedView style={{...styles.container, backgroundColor: backgroundColor}}>
             <SafeAreaView style={styles.safeArea}>
@@ -178,6 +216,16 @@ export default function PlayersScreen() {
                         color={'#000000'}
                     />
                 </ThemedView>
+
+                 <ThemedView style={{...styles.colorButtonContainer, backgroundColor: backgroundColor}}>
+                    <Pressable
+                        onPress={changeColors} 
+                        style={{backgroundColor: colorButtonColor, borderColor: '#000000', borderWidth: 2}}
+                    >
+                        <ColorLensIcon/>
+                    </Pressable>
+                </ThemedView>
+                
           
                 <ThemedView style={{...styles.promptContainer, backgroundColor: backgroundColor}}>
                     <ThemedText type="small" style={styles.prompt}>
@@ -280,6 +328,12 @@ const styles = StyleSheet.create({
         minHeight: '20vh'
     },
     hintIconPressable: {
-        
-    }
+        padding: 35,
+    },
+    colorButtonContainer: {
+        alignSelf: 'flex-start',
+        position: 'fixed',
+        top: 20,
+        right: 20,
+    },
 });
