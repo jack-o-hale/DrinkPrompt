@@ -305,13 +305,14 @@ const styles = StyleSheet.create({
     },
     promptContainer: {
         minHeight: '50vh',
-        
+        marginLeft: 70,
+        marginRight: 70,
     },
     prompt: {
-        margin: 100,
+        marginTop: 100,
+        marginBottom: 100,
         fontSize: 30,
         lineHeight: 40,
-        minWidth: '60vw',
         textAlign: 'center',
     },
     buttonContainer: {
